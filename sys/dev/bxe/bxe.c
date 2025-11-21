@@ -12197,7 +12197,7 @@ bxe_set_rx_mode(struct bxe_softc *sc)
     if (if_getflags(ifp) & IFF_PROMISC) {
         rx_mode = BXE_RX_MODE_PROMISC;
     } else if ((if_getflags(ifp) & IFF_ALLMULTI) ||
-               ((if_getamcount(ifp) > BXE_MAX_MULTICAST) &&
+               (if_llmaddr_count(ifp) > BXE_MAX_MULTICAST &&
                 CHIP_IS_E1(sc))) {
         rx_mode = BXE_RX_MODE_ALLMULTI;
     } else {
@@ -12531,7 +12531,7 @@ bxe_parity_recover(struct bxe_softc *sc)
                          error_unrecovered++;
                          sc->recovery_state = BXE_RECOVERY_FAILED;
                          sc->state = BXE_STATE_ERROR;
-                         BLOGE(sc, "Recovery is NOT successfull, "
+                         BLOGE(sc, "Recovery is NOT successful, "
                             " state=0x%x recovery_state=0x%x error=%x\n",
                             sc->state, sc->recovery_state, sc->error_status);
                          sc->error_status = 0;
@@ -12539,7 +12539,7 @@ bxe_parity_recover(struct bxe_softc *sc)
                          sc->recovery_state =
                              BXE_RECOVERY_DONE;
                          error_recovered++;
-                         BLOGI(sc, "Recovery is successfull from errors %x,"
+                         BLOGI(sc, "Recovery is successful from errors %x,"
                             " state=0x%x"
                             " recovery_state=0x%x \n", sc->error_status,
                             sc->state, sc->recovery_state);
@@ -12989,7 +12989,7 @@ bxe_init(void *xsc)
     BXE_CORE_UNLOCK(sc);
 }
 
-static int
+static void
 bxe_init_ifnet(struct bxe_softc *sc)
 {
     if_t ifp;
@@ -13009,10 +13009,7 @@ bxe_init_ifnet(struct bxe_softc *sc)
 	BLOGI(sc, "IFMEDIA flags : %x\n", sc->ifmedia.ifm_media);
 
     /* allocate the ifnet structure */
-    if ((ifp = if_gethandle(IFT_ETHER)) == NULL) {
-        BLOGE(sc, "Interface allocation failed!\n");
-        return (ENXIO);
-    }
+    ifp = if_gethandle(IFT_ETHER);
 
     if_setsoftc(ifp, sc);
     if_initname(ifp, device_get_name(sc->dev), device_get_unit(sc->dev));
@@ -13058,8 +13055,6 @@ bxe_init_ifnet(struct bxe_softc *sc)
 
     /* Attach driver debugnet methods. */
     DEBUGNET_SET(ifp, bxe);
-
-    return (0);
 }
 
 static void
@@ -16285,12 +16280,7 @@ bxe_attach(device_t dev)
     bxe_get_phy_info(sc);
 
     /* initialize the FreeBSD ifnet interface */
-    if (bxe_init_ifnet(sc) != 0) {
-        bxe_release_mutexes(sc);
-        bxe_deallocate_bars(sc);
-        pci_disable_busmaster(dev);
-        return (ENXIO);
-    }
+    bxe_init_ifnet(sc);
 
     if (bxe_add_cdev(sc) != 0) {
         if (sc->ifp != NULL) {

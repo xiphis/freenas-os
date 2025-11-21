@@ -12,6 +12,75 @@ Items affecting the ports and packages system can be found in
 /usr/ports/UPDATING.  Please read that file before updating system packages
 and/or ports.
 
+20251022:
+	13.5-RELEASE-p6 SA-25:09.netinet
+
+	SO_REUSEPORT_LB breaks connect(2) for UDP sockets. [SA-25:09.netinet]
+
+20250930:
+	13.5-RELEASE-p5	EN-25:18.freebsd-update
+			SA-25:08.openssl
+
+	Fix freebsd-update(8) installing libraries in incorrect order. [EN-25:18.freebsd-update]
+
+	Fix multiple vulnerabilities in OpenSSL. [SA-25:08.openssl]
+
+20250916:
+	13.5-RELEASE-p4	EN-25:15.arm64
+
+	Fix arm64 syscall(2) allows unprivileged user to panic kernel. [EN-25:15.arm64]
+
+20250808:
+	13.5-RELEASE-p3	SA-25:07.libarchive
+
+	Update libarchive to 3.8.1 to fix integer overflow leading to double
+	free. [SA-25:07.libarchive]
+
+20250702:
+	13.5-RELEASE-p2	EN-25:09.libc
+			EN-25:10.zfs
+			EN-25:11.ena
+			SA-25:06.xz
+
+	Fix dynamically-loaded C++ libraries crashing at exit [EN-25:09.libc]
+
+	Fix corruption in ZFS replication streams from encrypted datasets [EN-25:10.zfs]
+
+	Fix ena resets and kernel panic on Nitro v4 or newer instances [EN-25:11.ena]
+
+	Fix use-after-free in multi-threaded xz decoder [SA-25:06.xz]
+
+20250410:
+	13.5-RELEASE-p1 EN-25:04.tzdata
+			EN-25:05.expat
+			EN-25:08.caroot
+
+	Timezone database information update [EN-25:04.tzdata]
+
+	Update expat to 2.7.1 [EN-25:05.expat]
+
+	Root certificate bundle update [EN-25:08.caroot]
+
+20250311:
+	13.5-RELEASE.
+
+20250117:
+	The layout of NFS file handles for the cd9660 and ext2fs file systems
+	has changed.  An NFS server that exports any of these file systems will
+	need its clients to unmount and remount the exports.
+
+20240419:
+	Clang, llvm, lld, lldb, compiler-rt, libc++, libunwind and openmp have
+	been upgraded to 18.1.6. It is important that you run `make delete-old`
+	as described in the COMMON ITEMS section, otherwise several libc++
+	headers that are obsolete and need to be removed can cause compilation
+	errors in C++ programs.
+
+20240218:
+	MFC of 713db49d06de changed 'struct ieee80211vap' internals in net80211.
+	Given we do not have enough spares and the struct is allocated by
+	drivers, all wireless drivers have to be recompiled.
+	__FreeBSD_version is updated to 1303501 to track this change.
 20240701:
 	13.3-RELEASE-p4 SA-24:04.openssh
 
@@ -1981,14 +2050,14 @@ and/or ports.
 	chmod, chflags, chown and chgrp now affect symlinks in -R mode as
 	defined in symlink(7); previously symlinks were silently ignored.
 
-20150415:
-	The const qualifier has been removed from iconv(3) to comply with
-	POSIX.  The ports tree is aware of this from r384038 onwards.
-
 20150416:
 	Libraries specified by LIBADD in Makefiles must have a corresponding
 	DPADD_<lib> variable to ensure correct dependencies.  This is now
 	enforced in src.libnames.mk.
+
+20150415:
+	The const qualifier has been removed from iconv(3) to comply with
+	POSIX.  The ports tree is aware of this from r384038 onwards.
 
 20150324:
 	From legacy ata(4) driver was removed support for SATA controllers

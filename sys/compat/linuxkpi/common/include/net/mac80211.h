@@ -175,11 +175,13 @@ struct ieee80211_sta;
 #define	IEEE80211_HT_AMPDU_PARM_DENSITY		(0x7 << IEEE80211_HT_AMPDU_PARM_DENSITY_SHIFT)
 
 struct ieee80211_ampdu_params {
-	/* TODO FIXME */
 	struct ieee80211_sta			*sta;
-	uint8_t					tid;
+	enum ieee80211_ampdu_mlme_action	action;
+	uint16_t				buf_size;
+	uint16_t				timeout;
 	uint16_t				ssn;
-	int		action, amsdu, buf_size, timeout;
+	uint8_t					tid;
+	bool					amsdu;
 };
 
 struct ieee80211_bar {
@@ -452,7 +454,6 @@ struct ieee80211_hw {
 	struct wiphy			*wiphy;
 
 	/* TODO FIXME */
-	int		max_rx_aggregation_subframes, max_tx_aggregation_subframes;
 	int		extra_tx_headroom, weight_multiplier;
 	int		max_rate_tries, max_rates, max_report_rates;
 	struct ieee80211_cipher_scheme	*cipher_schemes;
@@ -472,6 +473,8 @@ struct ieee80211_hw {
 	uint16_t			offchannel_tx_hw_queue;
 	uint16_t			uapsd_max_sp_len;
 	uint16_t			uapsd_queues;
+	uint16_t			max_rx_aggregation_subframes;
+	uint16_t			max_tx_aggregation_subframes;
 	uint16_t			max_tx_fragments;
 	uint16_t			max_listen_interval;
 	uint32_t			extra_beacon_tailroom;
@@ -525,6 +528,9 @@ struct ieee80211_key_seq {
 		struct {
 			uint8_t		pn[IEEE80211_CCMP_PN_LEN];
 		} aes_cmac;
+		struct {
+			uint8_t		pn[IEEE80211_CCMP_PN_LEN];
+		} aes_gmac;
 		struct {
 			uint32_t	iv32;
 			uint16_t	iv16;
@@ -1247,7 +1253,7 @@ ieee80211_hw_restart_disconnect(struct ieee80211_vif *vif)
 	    (_link = rcu_dereference((_vif)->link_conf[_linkid])) )
 
 #define	for_each_sta_active_link(_vif, _sta, _linksta, _linkid)		\
-    for (_linkid = 0; _linkid < nitems((_vif)->link_conf); _linkid++)	\
+    for (_linkid = 0; _linkid < nitems((_sta)->link); _linkid++)	\
 	if ( ((_vif)->active_links == 0 /* no MLO */ ||			\
 	    ((_vif)->active_links & BIT(_linkid)) != 0) &&		\
 	    (_linksta = link_sta_dereference_protected((_sta), (_linkid))) )

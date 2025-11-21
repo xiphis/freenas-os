@@ -1184,6 +1184,13 @@ set_interrupt_apic_ids(void)
 		    !hyperthreading_intr_allowed)
 			continue;
 
+		/*
+		 * Currently Hyper-V only supports intr on first
+		 * 64 cpus.
+		 */
+		if (vm_guest == VM_GUEST_HV && i > 63)
+			continue;
+
 		intr_add_cpu(i);
 	}
 }
@@ -1416,6 +1423,9 @@ ipi_all_but_self(u_int ipi)
 {
 	cpuset_t other_cpus;
 	int cpu, c;
+
+	if (mp_ncpus == 1)
+		return;
 
 	/*
 	 * IPI_STOP_HARD maps to a NMI and the trap handler needs a bit

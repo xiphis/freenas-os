@@ -21,6 +21,8 @@
         ..
         expr
         ..
+        hostname
+        ..
         ln
         ..
         ls
@@ -355,6 +357,8 @@
             stdio
             ..
             stdlib
+            ..
+            stdtime
             ..
             string
             ..
@@ -747,6 +751,10 @@
                 ..
             ..
         ..
+        cam
+            ctl
+            ..
+        ..
         devrandom
         ..
         dtrace
@@ -1023,6 +1031,8 @@
         ..
         du
         ..
+        env
+        ..
         file2c
         ..
         file
@@ -1058,6 +1068,8 @@
         locale
         ..
         lockf
+        ..
+        lorder
         ..
         m4
         ..
@@ -1101,6 +1113,8 @@
         ..
         tar
         ..
+        touch
+        ..
         tr
         ..
         truncate
@@ -1117,6 +1131,8 @@
         ..
         uniq
         ..
+        unzip
+        ..
         vmstat
         ..
         xargs
@@ -1132,6 +1148,8 @@
     ..
     usr.sbin
         chown
+        ..
+        ctladm
         ..
         daemon
         ..
