@@ -1321,6 +1321,7 @@ lkpi_sta_scan_to_auth(struct ieee80211vap *vap, enum ieee80211_state nstate, int
 	    __func__, ni, ni->ni_drv_data));
 	lsta = ni->ni_drv_data;
 
+<<<<<<< HEAD
 	/*
 	 * Make sure in case the sta did not change and we re-add it,
 	 * that we can tx again.
@@ -1330,6 +1331,28 @@ lkpi_sta_scan_to_auth(struct ieee80211vap *vap, enum ieee80211_state nstate, int
 	LKPI_80211_LSTA_TXQ_UNLOCK(lsta);
 
 	LKPI_80211_LVIF_LOCK(lvif);
+=======
+	LKPI_80211_LVIF_LOCK(lvif);
+	/* Re-check given (*iv_update_bss) could have happened. */
+	/* XXX-BZ KASSERT later? or deal as error? */
+	if (lvif->lvif_bss_synched || lvif->lvif_bss != NULL)
+		ic_printf(vap->iv_ic, "%s:%d: lvif %p vap %p iv_bss %p lvif_bss %p "
+		    "lvif_bss->ni %p synched %d, ni %p lsta %p\n", __func__, __LINE__,
+		    lvif, vap, vap->iv_bss, lvif->lvif_bss,
+		    (lvif->lvif_bss != NULL) ? lvif->lvif_bss->ni : NULL,
+		    lvif->lvif_bss_synched, ni, lsta);
+
+	/*
+	 * Reference the ni for this cache of lsta/ni on lvif->lvif_bss
+	 * essentially out lsta version of the iv_bss.
+	 * Do NOT use iv_bss here anymore as that may have diverged from our
+	 * function local ni already and would lead to inconsistencies.
+	 */
+	ieee80211_ref_node(ni);
+	lvif->lvif_bss = lsta;
+	lvif->lvif_bss_synched = true;
+
+>>>>>>> main
 	/* Insert the [l]sta into the list of known stations. */
 	TAILQ_INSERT_TAIL(&lvif->lsta_head, lsta, lsta_entry);
 	LKPI_80211_LVIF_UNLOCK(lvif);
@@ -1425,9 +1448,14 @@ lkpi_sta_scan_to_auth(struct ieee80211vap *vap, enum ieee80211_state nstate, int
 out:
 	LKPI_80211_LHW_UNLOCK(lhw);
 	IEEE80211_LOCK(vap->iv_ic);
+<<<<<<< HEAD
 out_relocked:
 	/*
 	 * Release the reference that kept the ni stable locally
+=======
+	/*
+	 * Release the reference that keop the ni stable locally
+>>>>>>> main
 	 * during the work of this function.
 	 */
 	if (ni != NULL)
@@ -2444,6 +2472,10 @@ lkpi_sta_run_to_init(struct ieee80211vap *vap, enum ieee80211_state nstate, int 
 	lvif->lvif_bss = NULL;
 	lvif->lvif_bss_synched = false;
 	LKPI_80211_LVIF_UNLOCK(lvif);
+<<<<<<< HEAD
+=======
+	lkpi_lsta_remove(lsta, lvif);
+>>>>>>> main
 	/*
 	 * The very last release the reference on the ni for the ni/lsta on
 	 * lvif->lvif_bss.  Upon return from this both ni and lsta are invalid
@@ -3692,6 +3724,7 @@ lkpi_ic_raw_xmit(struct ieee80211_node *ni, struct mbuf *m,
 
 	lsta = ni->ni_drv_data;
 	LKPI_80211_LSTA_TXQ_LOCK(lsta);
+<<<<<<< HEAD
 #if 0
 	if (!lsta->added_to_drv || !lsta->txq_ready) {
 #else
@@ -3702,6 +3735,9 @@ lkpi_ic_raw_xmit(struct ieee80211_node *ni, struct mbuf *m,
 	 */
 	if (!lsta->txq_ready) {
 #endif
+=======
+	if (!lsta->txq_ready) {
+>>>>>>> main
 		LKPI_80211_LSTA_TXQ_UNLOCK(lsta);
 		/*
 		 * Free the mbuf (do NOT release ni ref for the m_pkthdr.rcvif!
@@ -3871,6 +3907,7 @@ lkpi_80211_txq_tx_one(struct lkpi_sta *lsta, struct mbuf *m)
 
 	IMPROVE();
 
+<<<<<<< HEAD
 	ltxq = NULL;
 	if (!ieee80211_is_data_present(hdr->frame_control)) {
 		if (vif->type == NL80211_IFTYPE_STATION &&
@@ -3880,6 +3917,43 @@ lkpi_80211_txq_tx_one(struct lkpi_sta *lsta, struct mbuf *m)
 	} else if (lsta->added_to_drv &&
 	    sta->txq[skb->priority] != NULL) {
 		ltxq = TXQ_TO_LTXQ(sta->txq[skb->priority]);
+=======
+	if (sta != NULL) {
+		struct lkpi_txq *ltxq;
+
+		ltxq = NULL;
+		if (!ieee80211_is_data_present(hdr->frame_control)) {
+			if (vif->type == NL80211_IFTYPE_STATION &&
+			    lsta->added_to_drv &&
+			    sta->txq[IEEE80211_NUM_TIDS] != NULL)
+				ltxq = TXQ_TO_LTXQ(sta->txq[IEEE80211_NUM_TIDS]);
+		} else if (lsta->added_to_drv &&
+		    sta->txq[skb->priority] != NULL) {
+			ltxq = TXQ_TO_LTXQ(sta->txq[skb->priority]);
+		}
+		if (ltxq == NULL)
+			goto ops_tx;
+
+		KASSERT(ltxq != NULL, ("%s: lsta %p sta %p m %p skb %p "
+		    "ltxq %p != NULL\n", __func__, lsta, sta, m, skb, ltxq));
+
+		LKPI_80211_LTXQ_LOCK(ltxq);
+		skb_queue_tail(&ltxq->skbq, skb);
+#ifdef LINUXKPI_DEBUG_80211
+		if (linuxkpi_debug_80211 & D80211_TRACE_TX)
+			printf("%s:%d mo_wake_tx_queue :: %d %u lsta %p sta %p "
+			    "ni %p %6D skb %p lxtq %p { qlen %u, ac %d tid %u } "
+			    "WAKE_TX_Q ac %d prio %u qmap %u\n",
+			    __func__, __LINE__,
+			    curthread->td_tid, (unsigned int)ticks,
+			    lsta, sta, ni, ni->ni_macaddr, ":", skb, ltxq,
+			    skb_queue_len(&ltxq->skbq), ltxq->txq.ac,
+			    ltxq->txq.tid, ac, skb->priority, skb->qmap);
+#endif
+		LKPI_80211_LTXQ_UNLOCK(ltxq);
+		lkpi_80211_mo_wake_tx_queue(hw, &ltxq->txq);
+		return;
+>>>>>>> main
 	}
 	if (ltxq == NULL)
 		goto ops_tx;
@@ -3943,6 +4017,7 @@ lkpi_80211_txq_task(void *ctx, int pending)
 	LKPI_80211_LSTA_TXQ_LOCK(lsta);
 	/*
 	 * Do not re-check lsta->txq_ready here; we may have a pending
+<<<<<<< HEAD
 	 * disassoc/deauth frame still.  On the contrary if txq_ready is
 	 * false we do not have a valid sta anymore in the firmware so no
 	 * point to try to TX.
@@ -3965,6 +4040,11 @@ lkpi_80211_txq_task(void *ctx, int pending)
 	 * else a state change will push the packets out manually or
 	 * lkpi_lsta_free() will drain the lsta->txq and free the mbufs.
 	 */
+=======
+	 * disassoc frame still.
+	 */
+	mbufq_concat(&mq, &lsta->txq);
+>>>>>>> main
 	LKPI_80211_LSTA_TXQ_UNLOCK(lsta);
 
 	m = mbufq_dequeue(&mq);

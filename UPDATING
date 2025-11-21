@@ -81,6 +81,40 @@ and/or ports.
 	Given we do not have enough spares and the struct is allocated by
 	drivers, all wireless drivers have to be recompiled.
 	__FreeBSD_version is updated to 1303501 to track this change.
+20240701:
+	13.3-RELEASE-p4 SA-24:04.openssh
+
+	Fix pre-authentication remote code execution in sshd [SA-24:04.openssh]
+
+20240619:
+	13.3-RELEASE-p3 EN-24:11.ldns
+			EN-24:12.killpg
+
+	Fix LDNS uses nameserver commented out in resolv.conf [EN-24:11.ldns]
+
+	Fix lock order reversal in killpg causing livelock [EN-24:12.killpg]
+
+20240424:
+	13.3-RELEASE-p2 EN-24:09.zfs
+
+	Fix high CPU usage by kernel threads related to ZFS [EN-24:09.zfs]
+
+20240327:
+	13.3-RELEASE-p1 EN-24:06.wireguard
+			EN-24:07.clang
+
+	Fix insufficient barriers in WireGuard if_wg(4) [EN-24:06.wireguard]
+
+	Fix clang crash when certain optimization is enabled [EN-24:07.clang]
+
+20240305:
+	13.3-RELEASE.
+
+20240218:
+	Change 9b998db87c28 changed 'struct ieee80211vap' internals in net80211.
+	Given we do not have enough spares and the struct is allocated by
+	drivers, all wireless drivers have to be recompiled.
+	__FreeBSD_version is updated to 1303001 to track this change.
 
 20240207:
 	sendmail 8.18.1 has been imported and merged.  This version enforces
